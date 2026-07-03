@@ -1,10 +1,10 @@
-import { getSession } from 'next-auth/react';
+import { getServerAuthSession } from '../../../../utils/auth';
 import User from '../../../../models/User';
 import bcryptjs from 'bcryptjs';
 import db from '../../../../utils/db';
 
 const handler = async (req, res) => {
-  const session = await getSession({ req });
+  const session = await getServerAuthSession(req, res);
   if (!session || (session && !session.user.isAdmin)) {
     return res.status(401).send('signin required');
   }

@@ -1,58 +1,24 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import React from 'react'
+import ProductItems from './ProductItems';
 
 export default function HBox({ title, itemList, addToCartHandler }) {
+  if (!itemList?.length) return null;
 
-    return (
-        <div className="flex flex-col bg-white m-auto p-auto">
-            <span
-                className="flex py-5 px-1 mx-1 font-semibold text-xl text-gray-800"
-            >
-                {title}
-            </span>
-            <div
-                className="flex overflow-x-scroll pb-10 hide-scroll-bar"
-            >
-                <div
-                    className="flex flex-nowrap"
-                >
-                    {itemList.map((product, i) => (
-                        <div className="inline-block px-3" key={"hbox-item"+i}>
-                            <div
-                                className="w-48 h-56 max-w-xs overflow-hidden rounded-lg shadow-md shadow-yellow-300 bg-white hover:shadow-xl hover:shadow-amber-600 transition-shadow duration-300 ease-in-out"
-                            >
-                                <div>
-                                    <Link className="flex flex-col justify-center items-center" href={`/product/${product.slug}`}>
-                                        <Image
-                                            src={product.image}
-                                            alt={product.name}
-                                            className="rounded shadow aspect-square object-center"
-                                            width={100}
-                                            height={100}
-                                        />
-                                    </Link>
-                                    <div className="flex flex-col items-center justify-center p-5">
-                                        <Link className="text-black" href={`/product/${product.slug}`}>
-                                            <span className="text-sm font-semibold whitespace-nowrap">{product.name}</span>
-                                        </Link>
-                                        <p className="text-xs mb-2">{product.brand}</p>
-                                        <p className="text-xs font-semibold"> ₹ {product.price}</p>
-                                        <button
-                                            className="text-xs primary-button"
-                                            type="button"
-                                            onClick={() => addToCartHandler(product)}
-                                        >
-                                            Add to cart
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-
-                </div>
-            </div>
+  return (
+    <section className="py-8">
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow mb-2">Fresh picks</p>
+          <h2 className="section-title">{title}</h2>
         </div>
-    )
+        <span className="hidden text-sm text-slate-500 sm:block">Swipe to explore →</span>
+      </div>
+      <div className="hide-scroll-bar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-5 sm:mx-0 sm:px-0">
+        {itemList.map((product) => (
+          <div className="w-[68vw] max-w-[240px] shrink-0 snap-start sm:w-56" key={product._id || product.slug}>
+            <ProductItems product={product} addToCartHandler={addToCartHandler} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }

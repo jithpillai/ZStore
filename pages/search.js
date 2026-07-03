@@ -4,7 +4,7 @@ import { useContext } from 'react';
 import { toast } from 'react-toastify';
 import Layout from '../components/Layout';
 import { Store } from '../utils/Store';
-import { XCircleIcon } from '@heroicons/react/outline';
+import { XCircleIcon } from '@heroicons/react/24/outline';
 import Product from '../models/Product';
 import db from '../utils/db';
 import ProductItems from '../components/ProductItems';
@@ -55,7 +55,7 @@ export default function Search(props) {
     price,
     rating,
   }) => {
-    const { query } = router;
+    const query = { ...router.query };
     if (page) query.page = page;
     if (searchQuery) query.searchQuery = searchQuery;
     if (sort) query.sort = sort;

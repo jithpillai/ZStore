@@ -1,15 +1,48 @@
-## Getting Started
+# ZeroTo5 Store
 
-First, run the development server:
+A Next.js storefront with MongoDB, credentials-based authentication, Cloudinary product images, and Razorpay checkout.
+
+## Requirements
+
+- Node.js 22 (Node 20.19 or newer is supported)
+- npm
+- A MongoDB database
+- Cloudinary credentials for admin image uploads
+- Razorpay test credentials for checkout
+
+If you use `nvm`, run:
+
+```bash
+nvm use
+```
+
+## Local setup
+
+Install the locked dependencies:
+
+```bash
+npm ci
+```
+
+Configure the existing environment variables in `.env`, then start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-To seed the mock data in your local to DB, use http://localhost:3000/api/seed
+For local authentication, set `NEXTAUTH_URL=http://localhost:3000`.
 
-To check user details, products and other mocked data, check the data.js file inside the util folder
+## Validation
+
+```bash
+npm run lint
+npm run build
+# or run both
+npm run check
+```
+
+## Database seeding
+
+`/api/seed` deletes existing users and products before inserting the sample records from `utils/data.js`. Do not call it against a database containing data you want to keep.

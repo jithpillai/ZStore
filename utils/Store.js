@@ -1,20 +1,19 @@
-import { createContext, useReducer } from 'react';
+import { createContext, useEffect, useReducer } from 'react';
 import Cookies from 'js-cookie';
 export const Store = createContext();
 
-//const savedCart = Cookies.get('cart');
 const initialState = {
-  cart: Cookies.get('cart')
-    ? JSON.parse(Cookies.get('cart'))
-    : {
-        cartItems: [],
-        shippingAddress: {},
-        paymentMethod: '',
-      },
+  cart: {
+    cartItems: [],
+    shippingAddress: {},
+    paymentMethod: '',
+  },
 };
 
 function reducer(state, action) {
   switch (action.type) {
+    case 'CART_HYDRATE':
+      return { ...state, cart: action.payload };
     case 'CART_ADD_ITEM': {
       const newItem = action.payload;
       const existItem = state.cart.cartItems.find(
@@ -93,6 +92,22 @@ function reducer(state, action) {
 
 export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const savedCart = Cookies.get('cart');
+      if (!savedCart) return;
+
+      try {
+        dispatch({ type: 'CART_HYDRATE', payload: JSON.parse(savedCart) });
+      } catch {
+        Cookies.remove('cart');
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const value = { state, dispatch };
 
   return <Store.Provider value={value}>{children}</Store.Provider>;

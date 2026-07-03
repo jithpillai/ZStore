@@ -4,7 +4,7 @@ import React, { useContext } from 'react';
 import { useRouter } from 'next/router';
 import Layout from '../components/Layout';
 import { Store } from '../utils/Store';
-import { XCircleIcon } from '@heroicons/react/outline';
+import { XCircleIcon } from '@heroicons/react/24/outline';
 import dynamic from 'next/dynamic';
 
 function CartScreen() {
@@ -50,8 +50,7 @@ function CartScreen() {
                 {cartItems.map((item) => (
                   <tr key={item.slug} className="border-b">
                     <td>
-                      <Link legacyBehavior href={`/product/${item.slug}`}>
-                        <a className="flex items-center">
+                      <Link href={`/product/${item.slug}`} className="flex items-center">
                           <Image
                             src={item.image}
                             alt={item.name}
@@ -60,7 +59,6 @@ function CartScreen() {
                           ></Image>
                           &nbsp;
                           <span>{item.name}</span>
-                        </a>
                       </Link>
                     </td>
                     <td className="p-5 text-right">

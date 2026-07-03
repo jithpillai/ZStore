@@ -3,7 +3,8 @@ import User from '../../../models/User';
 import db from '../../../utils/db';
 import CredentialProvider from 'next-auth/providers/credentials';
 import bcrypts from 'bcryptjs';
-export default NextAuth({
+
+export const authOptions = {
   session: {
     strategy: 'jwt',
   },
@@ -41,4 +42,6 @@ export default NextAuth({
       },
     }),
   ],
-});
+};
+
+export default NextAuth(authOptions);

@@ -41,7 +41,7 @@ function reducer(state, action) {
       };
 
     default:
-      state;
+      return state;
   }
 }
 function OrderScreen() {
@@ -49,7 +49,7 @@ function OrderScreen() {
   // order/:id
   const { query } = useRouter();
   const orderId = query.id;
-  const [razorpayLoaded, setRazorpayLoaded] = useState(false);
+  const [razorpayStatus, setRazorpayStatus] = useState('loading');
   const [
     { loading, error, order, successPay, loadingDeliver, successDeliver },
     dispatch,
@@ -113,53 +113,76 @@ function OrderScreen() {
   }
 
   const initializeRazorPay = () => {
-    setRazorpayLoaded(true);
-  }
+    setRazorpayStatus(
+      typeof window !== 'undefined' && typeof window.Razorpay === 'function'
+        ? 'ready'
+        : 'error'
+    );
+  };
 
   const razorPayNowHandler = async () => {
-    if (!razorpayLoaded) {
+    if (typeof window === 'undefined' || typeof window.Razorpay !== 'function') {
+      setRazorpayStatus('error');
+      toast.error(
+        'Razorpay checkout could not load. Check content blockers and try again.'
+      );
       return;
     }
-    const key_id = process.env.NEXT_PUBLIC_RAZOR_PAY_TEST_KEY;
-    const key_secret = process.env.NEXT_PUBLIC_RAZOR_PAY_TEST_SECRET;
-    var options = {
-      key: key_id, // Enter the Key ID generated from the Dashboard
-      key_secret: key_secret,
-      name: "shop.zeroto5.in",
-      currency: "INR",
+
+    const key = process.env.NEXT_PUBLIC_RAZOR_PAY_TEST_KEY;
+    if (!key) {
+      toast.error('Razorpay test key is not configured.');
+      return;
+    }
+
+    const options = {
+      key,
+      name: 'ZeroTo5',
+      currency: 'INR',
       amount: totalPrice * 100,
-      //order_id: orderId,
-      description: "Thank you for shopping with Zeroto5",
-      image: "https://shop.zeroto5.in/images/ZeroTo5Logo.png",
+      description: `Payment for order ${order._id}`,
+      image: `${window.location.origin}/images/ZeroTo5Logo.png`,
       handler: onApprove,
       prefill: {
         name: shippingAddress.fullName,
-        email: session.user.email,
-        contact: ''
+        email: session?.user?.email || '',
+        contact: '',
       },
       notes: {
-        address: "Zeroto5, Mananthavady, Kerala"
+        orderId: order._id,
       },
       theme: {
-        color: '#FFBF00'
-      }
+        color: '#fbbf24',
+      },
+      modal: {
+        ondismiss: () => toast.info('Payment cancelled.'),
+      },
     };
 
-    const paymentObject = new window.Razorpay(options);
-    paymentObject.open();
-
+    try {
+      const paymentObject = new window.Razorpay(options);
+      paymentObject.on('payment.failed', (response) => {
+        toast.error(
+          response.error?.description || 'Razorpay could not complete the payment.'
+        );
+      });
+      paymentObject.open();
+    } catch (err) {
+      toast.error(getError(err));
+    }
   };
 
   const onApprove = async (response) => {
     if (response.razorpay_payment_id) {
       try {
         dispatch({ type: 'PAY_REQUEST' });
-        const { data } = await axios.put(
-          `/api/orders/${order._id}/pay`,
-          response.razorpay_payment_id
-        );
+        const { data } = await axios.put(`/api/orders/${order._id}/pay`, {
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_signature: response.razorpay_signature,
+        });
         dispatch({ type: 'PAY_SUCCESS', payload: data });
-        toast.success('Order is paid successgully');
+        toast.success('Order paid successfully');
       } catch (err) {
         dispatch({ type: 'PAY_FAIL', payload: getError(err) });
         toast.error(getError(err));
@@ -169,7 +192,17 @@ function OrderScreen() {
 
   return (
     <>
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" onLoad={initializeRazorPay}></Script>
+      <Script
+        id="razorpay-checkout"
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        strategy="afterInteractive"
+        onLoad={initializeRazorPay}
+        onReady={initializeRazorPay}
+        onError={() => {
+          setRazorpayStatus('error');
+          toast.error('Unable to load Razorpay checkout.');
+        }}
+      />
       <Layout title={`Order ${orderId}`}>
         <h1 className="mb-4 text-xl">{`Order ${orderId}`}</h1>
         {loading ? (
@@ -275,12 +308,21 @@ function OrderScreen() {
                   {!isPaid && paymentMethod === 'Razorpay' && (
                     <div className='w-full'>
                       <button
-                        disabled={loading}
+                        disabled={loading || razorpayStatus === 'loading'}
                         onClick={razorPayNowHandler}
                         className="primary-button w-full"
-                      > 
-                        Pay Now
+                      >
+                        {razorpayStatus === 'loading'
+                          ? 'Loading payment…'
+                          : razorpayStatus === 'error'
+                            ? 'Retry Pay Now'
+                            : 'Pay Now'}
                       </button>
+                      {razorpayStatus === 'error' && (
+                        <p className="mt-2 text-center text-xs text-red-600">
+                          Checkout was blocked or failed to load. Disable content blockers and retry.
+                        </p>
+                      )}
                       <div className='w-full grid grid-cols-2'>
                         <span className='text-sm grid-col text-right mr-2 font-semibold' style={{marginTop:'29px'}}>Secured By </span>
                         <Image

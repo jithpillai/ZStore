@@ -7,11 +7,10 @@ import Layout from '../components/Layout';
 import { Store } from '../utils/Store';
 
 export default function PaymentScreen() {
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('');
-
   const { state, dispatch } = useContext(Store);
   const { cart } = state;
   const { shippingAddress, paymentMethod } = cart;
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(paymentMethod || '');
 
   const router = useRouter();
 
@@ -32,10 +31,9 @@ export default function PaymentScreen() {
   };
   useEffect(() => {
     if (!shippingAddress.address) {
-      return router.push('/shipping');
+      void router.push('/shipping');
     }
-    setSelectedPaymentMethod(paymentMethod || '');
-  }, [paymentMethod, router, shippingAddress.address]);
+  }, [router, shippingAddress.address]);
 
   return (
     <Layout title="Payment Method">
