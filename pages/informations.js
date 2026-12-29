@@ -91,7 +91,7 @@ export default function informations() {
                     <div className="grow ml-6">
                       <p className="font-bold mb-1">Order Questions</p>
                       <p className="text-gray-500">ZeroTo5@outlook.com</p>
-                      <p className="text-gray-500">+91 7406 469 765</p>
+                      <p className="text-gray-500">+91 9946 246 146</p>
                     </div>
                   </div>
                 </div>
@@ -151,7 +151,7 @@ export default function informations() {
                     <div className="grow ml-6">
                       <p className="font-bold mb-1">Bug report</p>
                       <p className="text-gray-500">rrb@ihue.in</p>
-                      <p className="text-gray-500">+91 7406 469 765</p>
+                      <p className="text-gray-500">+91 9946 246 146</p>
                     </div>
                   </div>
                 </div>
